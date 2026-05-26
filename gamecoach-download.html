@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameCoach — Download</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #161616;
+    --border: #1f1f1f;
+    --lime: #c8f135;
+    --lime-dim: #a8cc20;
+    --lime-glow: rgba(200, 241, 53, 0.15);
+    --white: #f0f0f0;
+    --muted: #6b6b6b;
+    --text: #cccccc;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow blob top right */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -120px;
+    right: -120px;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(200,241,53,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .nav-logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--lime);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--black);
+    font-family: 'Bebas Neue', sans-serif;
+  }
+
+  .nav-logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+
+  .nav-logo-text span { color: var(--lime); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--lime); }
+
+  .nav-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--lime);
+    border: 1px solid var(--lime);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 96px 24px 64px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--lime);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 9vw, 110px);
+    letter-spacing: 4px;
+    line-height: 0.95;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero h1 span { color: var(--lime); }
+
+  .hero-sub {
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 480px;
+    margin-inline: auto;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.35s forwards;
+  }
+
+  .hero-version {
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.6s 0.45s forwards;
+  }
+
+  .hero-version span {
+    color: var(--lime);
+    margin-left: 4px;
+  }
+
+  /* DOWNLOAD SECTION */
+  .download-section {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .platforms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.55s forwards;
+  }
+
+  .platform-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 36px 28px 28px;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .platform-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--lime);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+
+  .platform-card:hover::before { transform: scaleX(1); }
+
+  .platform-card:hover {
+    border-color: rgba(200,241,53,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(200,241,53,0.1);
+  }
+
+  .platform-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 20px;
+  }
+
+  .platform-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .platform-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+
+  .btn-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--lime);
+    color: var(--black);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    margin-bottom: 20px;
+  }
+
+  .btn-download:hover {
+    background: #d4f84a;
+    transform: scale(1.01);
+  }
+
+  .btn-download svg { flex-shrink: 0; }
+
+  .alt-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .alt-link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .alt-link-row:last-child { border-bottom: none; }
+
+  .alt-link-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .alt-link-tags {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--lime);
+    border: 1px solid rgba(200,241,53,0.3);
+    padding: 2px 8px;
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .tag:hover {
+    background: var(--lime);
+    color: var(--black);
+  }
+
+  /* FEATURES STRIP */
+  .features-strip {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    padding: 20px 0;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.8s forwards;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 48px;
+    white-space: nowrap;
+    animation: marquee 22s linear infinite;
+    width: max-content;
+  }
+
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .marquee-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--lime);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* SYSTEM REQ */
+  .sysreq {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 56px 24px 40px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.9s forwards;
+  }
+
+  .sysreq-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .sysreq-title span { color: var(--lime); }
+
+  .sysreq-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .sysreq-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+  }
+
+  .sysreq-os {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--lime);
+    margin-bottom: 12px;
+  }
+
+  .sysreq-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sysreq-list li {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .sysreq-list li::before {
+    content: '›';
+    color: var(--lime);
+    flex-shrink: 0;
+    margin-top: -1px;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-left {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .footer-left a {
+    color: var(--lime);
+    text-decoration: none;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--lime); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .platforms-grid { grid-template-columns: 1fr; }
+    .sysreq-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">GC</div>
+    <span class="nav-logo-text">Game<span>Coach</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Recursos</a></li>
+    <li><a href="#">Jogos</a></li>
+    <li><a href="#">Planos</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#">FAQ</a></li>
+  </ul>
+  <span class="nav-badge">v2.4.1 — STABLE</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">// Download GameCoach</div>
+  <h1>Baixe o <span>GameCoach</span></h1>
+  <p class="hero-sub">Gratuito. Código aberto. IA que evolui junto com o seu gameplay — em qualquer jogo.</p>
+  <div class="hero-version">Versão atual: <span>2.4.1</span> &nbsp;·&nbsp; Lançado em 15 mai 2026</div>
+</section>
+
+<!-- FEATURES STRIP -->
+<div class="features-strip">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="marquee-dot"></span>Análise em tempo real</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Compatível com 200+ jogos</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>IA adaptativa</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Sem assinatura obrigatória</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Overlay de baixa latência</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Integração com Discord</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Suporte a controlador</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Replay inteligente</div>
+    <!-- duplicated for seamless loop -->
+    <div class="marquee-item"><span class="marquee-dot"></span>Análise em tempo real</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Compatível com 200+ jogos</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>IA adaptativa</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Sem assinatura obrigatória</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Overlay de baixa latência</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Integração com Discord</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Suporte a controlador</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Replay inteligente</div>
+  </div>
+</div>
+
+<!-- DOWNLOAD -->
+<section class="download-section">
+  <div class="platforms-grid">
+
+    <!-- WINDOWS -->
+    <div class="platform-card">
+      <svg class="platform-icon" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="22" height="22" fill="#c8f135"/>
+        <rect x="30" y="4" width="22" height="22" fill="#c8f135" opacity="0.7"/>
+        <rect x="4" y="30" width="22" height="22" fill="#c8f135" opacity="0.7"/>
+        <rect x="30" y="30" width="22" height="22" fill="#c8f135" opacity="0.5"/>
+      </svg>
+      <div class="platform-name">Windows</div>
+      <div class="platform-sub">Windows 10, 11</div>
+      <a href="#" class="btn-download">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v10M4 7l4 4 4-4M2 13h12" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Baixar para Windows
+      </a>
+      <div class="alt-links">
+        <div class="alt-link-row">
+          <span class="alt-link-label">Instalador</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">x64</a>
+            <a href="#" class="tag">Arm64</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">Sistema</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">x64</a>
+            <a href="#" class="tag">Arm64</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">.zip</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">x64</a>
+            <a href="#" class="tag">Arm64</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">CLI</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">x64</a>
+            <a href="#" class="tag">Arm64</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINUX -->
+    <div class="platform-card">
+      <svg class="platform-icon" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="20" r="14" fill="none" stroke="#c8f135" stroke-width="2"/>
+        <circle cx="22" cy="17" r="2.5" fill="#c8f135"/>
+        <circle cx="34" cy="17" r="2.5" fill="#c8f135"/>
+        <path d="M22 25 Q28 30 34 25" stroke="#c8f135" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M20 34 L18 46 M28 36 L28 46 M36 34 L38 46" stroke="#c8f135" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18 46 L22 46 M26 46 L30 46 M36 46 L40 46" stroke="#c8f135" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="platform-name">Linux</div>
+      <div class="platform-sub">Debian, Ubuntu, Fedora, SUSE</div>
+      <a href="#" class="btn-download">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v10M4 7l4 4 4-4M2 13h12" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Baixar .deb
+      </a>
+      <div class="alt-links">
+        <div class="alt-link-row">
+          <span class="alt-link-label">.deb</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">x64</a>
+            <a href="#" class="tag">Arm32</a>
+            <a href="#" class="tag">Arm64</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">.rpm</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">x64</a>
+            <a href="#" class="tag">Arm32</a>
+            <a href="#" class="tag">Arm64</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">.tar.gz</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">x64</a>
+            <a href="#" class="tag">Arm64</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">Snap</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">Snap Store</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAC -->
+    <div class="platform-card">
+      <svg class="platform-icon" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M28 8 C28 8 36 6 38 12 C40 6 46 6 46 12 C46 22 36 30 28 36 C20 30 10 22 10 12 C10 6 16 6 18 12 C20 6 28 8 28 8Z" fill="#c8f135" opacity="0.85"/>
+        <rect x="24" y="3" width="8" height="6" rx="2" fill="#c8f135"/>
+      </svg>
+      <div class="platform-name">macOS</div>
+      <div class="platform-sub">macOS 12.0+</div>
+      <a href="#" class="btn-download">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v10M4 7l4 4 4-4M2 13h12" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Baixar para Mac
+      </a>
+      <div class="alt-links">
+        <div class="alt-link-row">
+          <span class="alt-link-label">.dmg</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">Intel</a>
+            <a href="#" class="tag">Apple Silicon</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">Universal</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">.dmg</a>
+          </div>
+        </div>
+        <div class="alt-link-row">
+          <span class="alt-link-label">CLI</span>
+          <div class="alt-link-tags">
+            <a href="#" class="tag">Intel</a>
+            <a href="#" class="tag">Apple Silicon</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SYSTEM REQUIREMENTS -->
+<section class="sysreq">
+  <div class="sysreq-title">Requisitos do <span>Sistema</span></div>
+  <div class="sysreq-grid">
+    <div class="sysreq-card">
+      <div class="sysreq-os">Windows</div>
+      <ul class="sysreq-list">
+        <li>Windows 10 (64-bit) ou superior</li>
+        <li>4 GB de RAM (8 GB recomendado)</li>
+        <li>2 GB de espaço em disco</li>
+        <li>DirectX 11 ou superior</li>
+        <li>Conexão com internet para IA</li>
+      </ul>
+    </div>
+    <div class="sysreq-card">
+      <div class="sysreq-os">Linux</div>
+      <ul class="sysreq-list">
+        <li>Ubuntu 20.04+ / Fedora 34+</li>
+        <li>4 GB de RAM (8 GB recomendado)</li>
+        <li>2 GB de espaço em disco</li>
+        <li>OpenGL 3.3 ou superior</li>
+        <li>Conexão com internet para IA</li>
+      </ul>
+    </div>
+    <div class="sysreq-card">
+      <div class="sysreq-os">macOS</div>
+      <ul class="sysreq-list">
+        <li>macOS 12.0 (Monterey) ou superior</li>
+        <li>4 GB de RAM (8 GB recomendado)</li>
+        <li>2 GB de espaço em disco</li>
+        <li>Metal suportado</li>
+        <li>Conexão com internet para IA</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    © 2026 <a href="#">GameCoach</a> · Matheus Ribeiro, Lucas Machado e David Oliveira · <a href="#">WWW.gamecoach.AI</a>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#">Privacidade</a></li>
+    <li><a href="#">Termos</a></li>
+    <li><a href="#">Licença</a></li>
+    <li><a href="#">GitHub</a></li>
+  </ul>
+</footer>
+
+</body>
+</html>
